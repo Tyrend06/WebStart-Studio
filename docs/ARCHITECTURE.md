@@ -9,7 +9,7 @@ De website volgt het **MVC-patroon**:
 ## Mapstructuur
 
 ```
-webstart-studio/
+Webdrive-studio/
 ├── README.md                    Instructies (start hier)
 ├── package.json                 Projectinfo, commando's en onderdelen (dependencies)
 ├── tsconfig.json                TypeScript-instellingen voor de server

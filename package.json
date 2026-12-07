@@ -1,7 +1,7 @@
 {
-  "name": "webstart-studio",
+  "name": "Webdrive-studio",
   "version": "1.0.0",
-  "description": "Bedrijfswebsite van Webstart Studio (TypeScript, Express, MVC)",
+  "description": "Bedrijfswebsite van Webdrive Studio (TypeScript, Express, MVC)",
   "main": "dist/server.js",
   "private": true,
   "engines": {

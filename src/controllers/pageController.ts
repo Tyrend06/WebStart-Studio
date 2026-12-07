@@ -8,14 +8,14 @@ import { bookableRange } from '../services/availabilityService';
 export function home(_req: Request, res: Response): void {
   res.render('pages/home', {
     title: '',
-    description: 'Webstart Studio maakt professionele websites voor kappers, nailsalons, rijscholen en andere dienstverleners.',
+    description: 'Webdrive Studio maakt professionele websites voor kappers, nailsalons, rijscholen en andere dienstverleners.',
   });
 }
 
 export function portfolio(_req: Request, res: Response): void {
   res.render('pages/portfolio', {
     title: 'Portfolio',
-    description: 'Bekijk de websites die Webstart Studio voor klanten heeft gemaakt.',
+    description: 'Bekijk de websites die Webdrive Studio voor klanten heeft gemaakt.',
     items: portfolioModel.getAll(),
   });
 }
@@ -23,7 +23,7 @@ export function portfolio(_req: Request, res: Response): void {
 export function contact(_req: Request, res: Response): void {
   res.render('pages/contact', {
     title: 'Contact',
-    description: 'Neem contact op met Webstart Studio.',
+    description: 'Neem contact op met Webdrive Studio.',
     script: '/js/contact.js',
   });
 }
@@ -32,7 +32,7 @@ export function appointment(_req: Request, res: Response): void {
   const { min, max } = bookableRange();
   res.render('pages/appointment', {
     title: 'Afspraak maken',
-    description: 'Plan een gratis online kennismaking met Webstart Studio.',
+    description: 'Plan een gratis online kennismaking met Webdrive Studio.',
     script: '/js/appointment.js',
     businessTypes: config.businessTypes,
     range: { min, max, workDays: config.booking.workDays.join(',') },
