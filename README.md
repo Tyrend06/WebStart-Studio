@@ -1,6 +1,6 @@
-# Webstart Studio: bedrijfswebsite
+# Webdrive Studio: bedrijfswebsite
 
-De website van **Webstart Studio**, een bedrijf dat websites maakt voor dienstverleners (kappers, nailsalons, rijscholen enz.).
+De website van **Webdrive Studio**, een bedrijf dat websites maakt voor dienstverleners (kappers, nailsalons, rijscholen enz.).
 
 - Kleuren: **jet black** (`#000000`) en wit
 - Pagina's: **Home**, **Portfolio**, **Afspraak**, **Contact**
@@ -33,7 +33,7 @@ De **navigatiebalk** (boven) en de **footer** (onder, met social media) staan op
 Controleer in een terminal: `node --version` (moet 20 of hoger zijn).
 
 ### Stappen
-1. Open VS Code → **File → Open Folder…** → kies de map `webstart-studio`.
+1. Open VS Code → **File → Open Folder…** → kies de map `Webdrive-studio`.
 2. Open de terminal in VS Code: **Terminal → New Terminal**.
 3. Installeer de onderdelen (eenmalig):
    ```bash
@@ -121,14 +121,14 @@ Zonder deze koppeling wordt de afspraak wel opgeslagen en gemaild, maar zonder M
 
 ## Op GitHub zetten
 
-1. Maak op [github.com](https://github.com) een nieuwe, lege repository (bijv. `webstart-studio`).
+1. Maak op [github.com](https://github.com) een nieuwe, lege repository (bijv. `Webdrive-studio`).
 2. Voer in de projectmap uit:
    ```bash
    git init
    git add .
-   git commit -m "Eerste versie Webstart Studio"
+   git commit -m "Eerste versie Webdrive Studio"
    git branch -M main
-   git remote add origin https://github.com/<jouw-gebruikersnaam>/webstart-studio.git
+   git remote add origin https://github.com/<jouw-gebruikersnaam>/Webdrive-studio.git
    git push -u origin main
    ```
 3. Controleer dat **`.env` niet** op GitHub staat. Dat bestand bevat je wachtwoorden en wordt door `.gitignore` buiten GitHub gehouden. Zet geheimen nooit in de code zelf.

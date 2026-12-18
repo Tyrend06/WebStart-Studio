@@ -21,7 +21,7 @@ export const config = {
   isProd: env('NODE_ENV') === 'production',
 
   site: {
-    name: 'Webstart Studio',
+    name: 'Webdrive Studio',
     tagline: 'Professionele websites voor dienstverlenende bedrijven',
     baseUrl: env('BASE_URL', 'http://localhost:3000'),
     ownerEmail,
@@ -46,7 +46,7 @@ export const config = {
     port: Number(env('SMTP_PORT', '465')),
     user: smtpUser,
     pass: env('SMTP_PASS'),
-    from: env('MAIL_FROM') || `Webstart Studio <${smtpUser || ownerEmail}>`,
+    from: env('MAIL_FROM') || `Webdrive Studio <${smtpUser || ownerEmail}>`,
   },
 
   google: {

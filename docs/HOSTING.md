@@ -4,12 +4,12 @@ Dit document helpt je kiezen **waar** je websites online zet. Prijzen en gratis 
 
 Er zijn twee verschillende situaties:
 
-1. **De Webstart Studio-website zelf.** Een Node.js-applicatie (met afspraken, e-mail, Google Meet). Heeft een *server* nodig.
+1. **De Webdrive Studio-website zelf.** Een Node.js-applicatie (met afspraken, e-mail, Google Meet). Heeft een *server* nodig.
 2. **Websites voor je klanten.** Meestal *statische* websites (HTML, CSS en JavaScript uit TypeScript). Die kunnen op veel goedkopere en simpelere hosting.
 
 ---
 
-## Deel 1: Webstart Studio zelf online zetten
+## Deel 1: Webdrive Studio zelf online zetten
 
 ### Vooraf nodig
 - De code op GitHub (zie README)
@@ -72,7 +72,7 @@ fly deploy
 
 **Google Cloud Run**
 ```bash
-gcloud run deploy webstart-studio --source . --region europe-west4 --allow-unauthenticated \
+gcloud run deploy Webdrive-studio --source . --region europe-west4 --allow-unauthenticated \
   --set-env-vars NODE_ENV=production,BASE_URL=https://jouwdomein.nl
 ```
 Cloud Run bouwt met het `Dockerfile`. Zet geheime waarden bij voorkeur in *Secret Manager*. De schijf is tijdelijk, dus gebruik een database (bijv. Firestore of Cloud SQL) voor afspraken.
@@ -84,7 +84,7 @@ Cloud Run bouwt met het `Dockerfile`. Zet geheime waarden bij voorkeur in *Secre
 
 **Azure App Service**
 ```bash
-az webapp up --name webstart-studio --runtime "NODE:20-lts" --location westeurope
+az webapp up --name Webdrive-studio --runtime "NODE:20-lts" --location westeurope
 ```
 Zet daarna build-instellingen en *Application settings* (= je `.env`) in de Azure-portal.
 
@@ -95,12 +95,12 @@ sudo apt update && sudo apt install -y nginx git
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
 sudo npm install -g pm2
 
-git clone https://github.com/<jij>/webstart-studio.git && cd webstart-studio
+git clone https://github.com/<jij>/Webdrive-studio.git && cd Webdrive-studio
 cp .env.example .env && nano .env          # vul je waarden in, NODE_ENV=production
 npm install --include=dev && npm run build
-pm2 start dist/server.js --name webstart && pm2 save && pm2 startup
+pm2 start dist/server.js --name Webdrive && pm2 save && pm2 startup
 ```
-Nginx als "voordeur" (bestand `/etc/nginx/sites-available/webstart`):
+Nginx als "voordeur" (bestand `/etc/nginx/sites-available/Webdrive`):
 ```nginx
 server {
   server_name jouwdomein.nl www.jouwdomein.nl;
@@ -113,10 +113,10 @@ server {
 }
 ```
 ```bash
-sudo ln -s /etc/nginx/sites-available/webstart /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
+sudo ln -s /etc/nginx/sites-available/Webdrive /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
 sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d jouwdomein.nl -d www.jouwdomein.nl   # gratis https
 ```
-Een update uitrollen: `git pull && npm install --include=dev && npm run build && pm2 restart webstart`.
+Een update uitrollen: `git pull && npm install --include=dev && npm run build && pm2 restart Webdrive`.
 
 ---
 
