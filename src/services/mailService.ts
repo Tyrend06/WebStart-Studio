@@ -1,29 +1,17 @@
+
 import ejs from 'ejs';
-import nodemailer, { type Transporter } from 'nodemailer';
 import path from 'node:path';
 import { config } from '../config';
 import type { Appointment } from '../models/appointmentModel';
 
-let transporter: Transporter | null = null;
-
-export function isMailConfigured(): boolean {
-  return Boolean(config.smtp.user && config.smtp.pass);
-}
-
-function getTransporter(): Transporter {
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.port === 465,
-      auth: { user: config.smtp.user, pass: config.smtp.pass },
-    });
-  }
-  return transporter;
-}
-
-async function render(template: string, data: Record<string, unknown>): Promise<string> {
-  return ejs.renderFile(path.join(config.viewsDir, 'emails', `${template}.ejs`), data);
+async function render(
+  template: string,
+  data: Record<string, unknown>
+): Promise<string> {
+  return ejs.renderFile(
+    path.join(config.viewsDir, 'emails', `${template}.ejs`),
+    data
+  );
 }
 
 interface MailOptions {
@@ -34,19 +22,57 @@ interface MailOptions {
   replyTo?: string;
 }
 
-/** Verstuurt een e-mail. Geeft false terug als e-mail nog niet is ingesteld (.env). */
-async function send(options: MailOptions): Promise<boolean> {
-  if (!isMailConfigured()) {
-    console.warn(`[mail] SMTP niet ingesteld: e-mail "${options.subject}" is niet verstuurd.`);
-    return false;
-  }
-  await getTransporter().sendMail({ from: config.smtp.from, ...options });
-  return true;
+export function isMailConfigured(): boolean {
+  return Boolean(config.brevo.apiKey && config.brevo.from);
 }
 
-/** "2026-11-23" -> "maandag 23 november 2026" */
+/** Send email using the Brevo HTTPS API. */
+async function send(options: MailOptions): Promise<boolean> {
+  if (!isMailConfigured()) {
+    console.warn('[mail] Brevo is not configured. Email not sent.');
+    return false;
+  }
+
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': config.brevo.apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: {
+          name: config.brevo.fromName,
+          email: config.brevo.from,
+        },
+        to: [{ email: options.to }],
+        subject: options.subject,
+        htmlContent: options.html,
+        textContent: options.text,
+        ...(options.replyTo
+          ? { replyTo: { email: options.replyTo } }
+          : {}),
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      console.error(`[mail] Brevo API error (${response.status}):`, error);
+      return false;
+    }
+
+    console.log(`[mail] Email sent to ${options.to}`);
+    return true;
+  } catch (error) {
+    console.error('[mail] Brevo email sending failed:', error);
+    return false;
+  }
+}
+
 export function formatDateNl(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
+
   return new Intl.DateTimeFormat('nl-NL', {
     weekday: 'long',
     day: 'numeric',
@@ -56,9 +82,13 @@ export function formatDateNl(iso: string): string {
   }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-/** Contactformulier: bericht van een bezoeker naar de eigenaar. */
-export async function sendContactMessage(input: { name: string; email: string; message: string }): Promise<boolean> {
+export async function sendContactMessage(input: {
+  name: string;
+  email: string;
+  message: string;
+}): Promise<boolean> {
   const html = await render('contact', input);
+
   return send({
     to: config.site.ownerEmail,
     replyTo: input.email,
@@ -68,9 +98,14 @@ export async function sendContactMessage(input: { name: string; email: string; m
   });
 }
 
-/** Afspraak: bevestiging naar de klant + melding naar de eigenaar. */
-export async function sendAppointmentMails(appointment: Appointment): Promise<boolean> {
-  const data = { a: appointment, dateNl: formatDateNl(appointment.date), site: config.site };
+export async function sendAppointmentMails(
+  appointment: Appointment
+): Promise<boolean> {
+  const data = {
+    a: appointment,
+    dateNl: formatDateNl(appointment.date),
+    site: config.site,
+  };
 
   const [customerHtml, ownerHtml] = await Promise.all([
     render('appointment-customer', data),
@@ -78,7 +113,9 @@ export async function sendAppointmentMails(appointment: Appointment): Promise<bo
   ]);
 
   const when = `${data.dateNl} om ${appointment.time}`;
-  const meet = appointment.meetLink ? `\nGoogle Meet: ${appointment.meetLink}` : '';
+  const meet = appointment.meetLink
+    ? `\nGoogle Meet: ${appointment.meetLink}`
+    : '';
 
   const customerSent = await send({
     to: appointment.email,
