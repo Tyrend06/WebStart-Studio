@@ -11,7 +11,7 @@ const ROOT = process.cwd();
 const env = (key: string, fallback = ''): string =>
   process.env[key] ?? fallback;
 
-const ownerEmail = env('OWNER_EMAIL', 'marentleynunez@gmail.com');
+const ownerEmail = env('OWNER_EMAIL', 'info@webdrivestudio.com');
 
 export const config = {
   root: ROOT,
