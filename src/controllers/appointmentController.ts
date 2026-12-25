@@ -9,13 +9,14 @@ import { createMeetEvent } from '../services/calendarService';
 import { sendAppointmentMails } from '../services/mailService';
 
 /** GET /afspraak/slots?date=YYYY-MM-DD: welke tijden zijn er nog vrij op die dag? */
-export function slots(req: Request, res: Response): void {
+export async function slots(req: Request, res: Response): Promise<void> {
   const date = typeof req.query.date === 'string' ? req.query.date : '';
   if (!isIsoDate(date)) {
     res.status(400).json({ ok: false, message: 'Ongeldige datum.' });
     return;
   }
-  res.json({ ok: true, date, slots: freeSlots(date) });
+  const availableSlots = await freeSlots(date);
+res.json({ ok: true, date, slots: availableSlots });
 }
 
 /** POST /afspraak/boeken: controleert alles, reserveert de tijd, maakt Google Meet aan en mailt. */
@@ -47,7 +48,7 @@ export async function book(req: Request, res: Response): Promise<void> {
   }
 
   // Is het tijdstip nog vrij? (controle en opslaan gebeuren direct na elkaar, zodat niemand dubbel boekt)
-  if (!freeSlots(date).includes(time)) {
+  if (!(await freeSlots(date)).includes(time)) {
     res.status(409).json({ ok: false, message: 'Dit tijdstip is net door iemand anders gekozen. Kies een ander tijdstip.' });
     return;
   }
@@ -67,7 +68,15 @@ export async function book(req: Request, res: Response): Promise<void> {
     meetLink: null,
     eventId: null,
   };
-  appointmentModel.add(appointment);
+  const saved = await appointmentModel.add(appointment);
+
+if (!saved) {
+  res.status(409).json({
+    ok: false,
+    message: 'Dit tijdstip is net door iemand anders gekozen. Kies een ander tijdstip.',
+  });
+  return;
+}
 
   // Google Meet-link aanmaken. Lukt dit niet, dan blijft de afspraak wel staan.
   try {
@@ -75,7 +84,7 @@ export async function book(req: Request, res: Response): Promise<void> {
     if (meet) {
       appointment.meetLink = meet.meetLink;
       appointment.eventId = meet.eventId;
-      appointmentModel.update(appointment.id, meet);
+      await appointmentModel.update(appointment.id, meet);
     }
   } catch (error) {
     console.error('[calendar] Google Meet aanmaken mislukt:', error);

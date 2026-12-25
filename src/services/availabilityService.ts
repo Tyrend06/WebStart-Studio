@@ -58,8 +58,10 @@ export function allSlots(): string[] {
 }
 
 /** Nog vrije tijden op een datum. */
-export function freeSlots(iso: string): string[] {
+export async function freeSlots(iso: string): Promise<string[]> {
   if (!isBookableDate(iso)) return [];
-  const taken = new Set(appointmentModel.takenTimes(iso));
+
+  const taken = new Set(await appointmentModel.takenTimes(iso));
+
   return allSlots().filter((slot) => !taken.has(slot));
 }

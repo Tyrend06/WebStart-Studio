@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { config } from '../config';
+
+import { pool } from '../database/connection';
 
 /** Een geboekte afspraak (kennismakingsgesprek). */
 export interface Appointment {
@@ -13,48 +12,77 @@ export interface Appointment {
   businessType: string;
   hasWebsite: 'ja' | 'nee';
   goal: string;
-  date: string; // YYYY-MM-DD
-  time: string; // HH:MM
+  date: string;
+  time: string;
   meetLink: string | null;
   eventId: string | null;
 }
 
-/**
- * Opslag in een JSON-bestand (data/appointments.json): simpel en zonder database.
- * Let op: op hosting met een tijdelijke schijf (bijv. Render gratis, Cloud Run) verdwijnt dit
- * bestand bij een herstart. Zie docs/HOSTING.md voor een database-alternatief.
- */
-const file = path.join(config.dataDir, 'appointments.json');
+/** Haal alle geboekte tijden van een datum op. */
+export async function takenTimes(date: string): Promise<string[]> {
+  const result = await pool.query(
+    `SELECT to_char(appointment_time, 'HH24:MI') AS time
+     FROM appointments
+     WHERE appointment_date = $1`,
+    [date]
+  );
 
-function readAll(): Appointment[] {
+  return result.rows.map((row: { time: string }) => row.time);
+}
+
+/** Sla een nieuwe afspraak op. Geeft false terug als het tijdstip al bezet is. */
+export async function add(appointment: Appointment): Promise<boolean> {
   try {
-    const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return Array.isArray(raw) ? (raw as Appointment[]) : [];
-  } catch {
-    return [];
+    await pool.query(
+      `INSERT INTO appointments (
+        id, created_at, name, email, phone, company,
+        business_type, has_website, goal, appointment_date,
+        appointment_time, meet_link, event_id
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+      )`,
+      [
+        appointment.id,
+        appointment.createdAt,
+        appointment.name,
+        appointment.email,
+        appointment.phone,
+        appointment.company,
+        appointment.businessType,
+        appointment.hasWebsite,
+        appointment.goal,
+        appointment.date,
+        appointment.time,
+        appointment.meetLink,
+        appointment.eventId,
+      ]
+    );
+
+    return true;
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === '23505'
+    ) {
+      return false;
+    }
+
+    throw error;
   }
 }
 
-function writeAll(list: Appointment[]): void {
-  fs.mkdirSync(config.dataDir, { recursive: true });
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(list, null, 2));
-  fs.renameSync(tmp, file);
-}
-
-export function takenTimes(date: string): string[] {
-  return readAll()
-    .filter((a) => a.date === date)
-    .map((a) => a.time);
-}
-
-export function add(appointment: Appointment): void {
-  const list = readAll();
-  list.push(appointment);
-  writeAll(list);
-}
-
-export function update(id: string, patch: Partial<Appointment>): void {
-  const list = readAll().map((a) => (a.id === id ? { ...a, ...patch } : a));
-  writeAll(list);
+/** Werk de Meet-gegevens van een afspraak bij. */
+export async function update(
+  id: string,
+  patch: Partial<Appointment>
+): Promise<void> {
+  await pool.query(
+    `UPDATE appointments
+     SET meet_link = COALESCE($2, meet_link),
+         event_id = COALESCE($3, event_id)
+     WHERE id = $1`,
+    [id, patch.meetLink ?? null, patch.eventId ?? null]
+  );
 }
