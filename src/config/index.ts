@@ -1,16 +1,17 @@
+
 import 'dotenv/config';
 import path from 'node:path';
 
 /**
  * Alle instellingen van de website op één plek.
- * Waarden komen uit het .env-bestand (zie .env.example).
- * De server moet gestart worden vanuit de hoofdmap van het project.
+ * Waarden komen uit het .env-bestand of Render Environment Variables.
  */
 const ROOT = process.cwd();
-const env = (key: string, fallback = ''): string => process.env[key] ?? fallback;
+
+const env = (key: string, fallback = ''): string =>
+  process.env[key] ?? fallback;
 
 const ownerEmail = env('OWNER_EMAIL', 'marentleynunez@gmail.com');
-const smtpUser = env('SMTP_USER');
 
 export const config = {
   root: ROOT,
@@ -41,12 +42,20 @@ export const config = {
     tiktok: env('SOCIAL_TIKTOK', 'https://www.tiktok.com/'),
   },
 
+  // Brevo transactional email configuration
+  brevo: {
+    apiKey: env('BREVO_API_KEY'),
+    from: env('EMAIL_FROM', 'info@webdrivestudio.com'),
+    fromName: env('EMAIL_FROM_NAME', 'Webdrive Studio'),
+  },
+
+  // Legacy SMTP configuration (no longer used by the Brevo email service)
   smtp: {
     host: env('SMTP_HOST', 'smtp.gmail.com'),
     port: Number(env('SMTP_PORT', '465')),
-    user: smtpUser,
+    user: env('SMTP_USER'),
     pass: env('SMTP_PASS'),
-    from: env('MAIL_FROM') || `Webdrive Studio <${smtpUser || ownerEmail}>`,
+    from: env('MAIL_FROM') || `Webdrive Studio <${env('SMTP_USER') || ownerEmail}>`,
   },
 
   google: {
@@ -58,19 +67,16 @@ export const config = {
 
   booking: {
     timezone: 'Europe/Amsterdam',
-    startHour: 9, // eerste afspraak 09:00
-    endHour: 17, // laatste afspraak eindigt om 17:00
-    slotMinutes: 30, // lengte van een gesprek
-    maxDaysAhead: 60, // hoe ver vooruit je kunt boeken
-    workDays: [1, 2, 3, 4, 5], // 0 = zondag, 1 = maandag ... 6 = zaterdag
+    startHour: 9,
+    endHour: 17,
+    slotMinutes: 30,
+    maxDaysAhead: 60,
+    workDays: [1, 2, 3, 4, 5],
   },
 
   businessTypes: [
-    'Kapper / barbershop',
-    'Nailsalon',
-    'Rijschool',
-    'Schoonheidssalon',
-    'Sportschool / personal trainer',
+    'Auto Rijschool',
+    'Motor Rijschool',
     'Anders',
   ] as string[],
 };
