@@ -122,7 +122,7 @@ Een update uitrollen: `git pull && npm install --include=dev && npm run build &&
 
 ## Deel 2: Websites van klanten hosten
 
-Websites voor kappers, nailsalons en rijscholen zijn meestal **statisch**: HTML, CSS en (gecompileerde) TypeScript, zonder eigen server. Dat is goedkoop, snel en makkelijk te beheren.
+Websites voor autoen motorrijscholen zijn meestal **statisch**: HTML, CSS en (gecompileerde) TypeScript, zonder eigen server. Dat is goedkoop, snel en makkelijk te beheren.
 
 | Provider | Kenmerken |
 |---|---|
